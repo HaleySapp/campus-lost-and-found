@@ -194,6 +194,43 @@ public class ItemReportService {
         return repository.findByOwnerCampusId(campusId);
     }
 
+    public java.util.List<java.util.Map<String, Object>> getApprovedPublicReports() {
+
+        java.util.List<edu.uncw.campuslostfound.model.ItemReport> approvedReports =
+                repository.findByStatus(
+                        edu.uncw.campuslostfound.model.ReportStatus.APPROVED
+                );
+
+        java.util.List<java.util.Map<String, Object>> publicReports =
+                new java.util.ArrayList<>();
+
+        for (edu.uncw.campuslostfound.model.ItemReport report : approvedReports) {
+
+            java.util.Map<String, Object> publicReport =
+                    new java.util.LinkedHashMap<>();
+
+            publicReport.put("id", report.getId());
+            publicReport.put(
+                    "reportType",
+                    report instanceof edu.uncw.campuslostfound.model.FoundItemReport
+                            ? "FOUND"
+                            : "LOST"
+            );
+            publicReport.put("itemName", report.getItemName());
+            publicReport.put("category", report.getCategory());
+            publicReport.put("date", report.getDate());
+            publicReport.put("location", report.getLocation());
+            publicReport.put("color", report.getColor());
+            publicReport.put("brand", report.getBrand());
+            publicReport.put("description", report.getDescription());
+            publicReport.put("status", report.getStatus());
+
+            publicReports.add(publicReport);
+        }
+
+        return publicReports;
+    }
+
     public void deleteReportForUser(
             Long reportId,
             String campusId) {

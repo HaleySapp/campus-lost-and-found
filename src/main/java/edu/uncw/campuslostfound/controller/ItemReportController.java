@@ -2,7 +2,6 @@
 package edu.uncw.campuslostfound.controller;
 
 import edu.uncw.campuslostfound.model.FoundItemReport;
-import edu.uncw.campuslostfound.model.ItemReport;
 import edu.uncw.campuslostfound.model.LostItemReport;
 import edu.uncw.campuslostfound.service.ItemReportService;
 
@@ -19,6 +18,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * Handles lost-item and found-item reports.
  *
@@ -29,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * Haley:
  * - Found-item submissions
+ * - Approved public Community Posts
  */
 @RestController
 @RequestMapping("/api/reports")
@@ -159,6 +162,15 @@ public class ItemReportController {
                     .badRequest()
                     .body(e.getMessage());
         }
+    }
+
+    // Haley: Retrieve only approved reports for Community Posts
+    @GetMapping("/public")
+    public ResponseEntity<List<Map<String, Object>>> getPublicReports() {
+
+        return ResponseEntity.ok(
+                service.getApprovedPublicReports()
+        );
     }
 
     // Tyler: Retrieve only the logged-in user's submissions
