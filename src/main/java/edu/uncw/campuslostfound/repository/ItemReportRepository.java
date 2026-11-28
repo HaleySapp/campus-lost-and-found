@@ -29,4 +29,6 @@ public interface ItemReportRepository extends JpaRepository<ItemReport, Long> {
     default List<ItemReport> getAllReports() {
         return findAll();
     }
+
+    List<ItemReport> findByOwnerCampusId(String ownerCampusId);
 }

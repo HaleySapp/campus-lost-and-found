@@ -63,31 +63,150 @@
 
 <script>
     async function loadSubmissions() {
-        const response = await fetch("/api/reports");
-        const reports = await response.json();
-
         const container = document.getElementById("submissions");
+        container.innerHTML = "";
 
-        if (reports.length === 0) {
-            container.textContent = "No submitted lost-item reports found.";
+        try {
+            const response = await fetch("/api/reports");
+
+            if (!response.ok) {
+                container.textContent = "Unable to load your submissions.";
+                return;
+            }
+
+            const reports = await response.json();
+
+            if (reports.length === 0) {
+                container.textContent = "No submitted lost-item reports found.";
+                return;
+            }
+
+            reports.forEach(report => {
+                const reportDiv = document.createElement("div");
+
+                const title = document.createElement("h3");
+                title.textContent = report.itemName;
+                reportDiv.appendChild(title);
+
+                addField(reportDiv, "Category", report.category);
+                addField(reportDiv, "Date Lost", report.date);
+                addField(reportDiv, "Location", report.location);
+                addField(reportDiv, "Color", report.color);
+                addField(reportDiv, "Brand", report.brand);
+                addField(reportDiv, "Description", report.description);
+                addField(reportDiv, "Status", report.status);
+
+                if (report.status === "PENDING_REVIEW") {
+                    const editButton = document.createElement("button");
+                    editButton.textContent = "Edit Report";
+                    editButton.addEventListener("click", () => editReport(report));
+
+                    const deleteButton = document.createElement("button");
+                    deleteButton.textContent = "Delete Report";
+                    deleteButton.addEventListener("click", () => deleteReport(report.id));
+
+                    reportDiv.appendChild(editButton);
+                    reportDiv.appendChild(document.createTextNode(" "));
+                    reportDiv.appendChild(deleteButton);
+                }
+
+                const line = document.createElement("hr");
+                reportDiv.appendChild(line);
+
+                container.appendChild(reportDiv);
+            });
+
+        } catch (error) {
+            container.textContent = "Unable to load your submissions.";
+        }
+    }
+
+    function addField(container, label, value) {
+        const paragraph = document.createElement("p");
+
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+
+        paragraph.appendChild(strong);
+        paragraph.appendChild(
+            document.createTextNode(value == null ? "" : value)
+        );
+
+        container.appendChild(paragraph);
+    }
+
+    async function editReport(report) {
+        const itemName = prompt("Item Name:", report.itemName);
+        if (itemName === null) return;
+
+        const category = prompt("Category:", report.category);
+        if (category === null) return;
+
+        const date = prompt("Date Lost:", report.date);
+        if (date === null) return;
+
+        const location = prompt("Location:", report.location);
+        if (location === null) return;
+
+        const color = prompt("Color:", report.color);
+        if (color === null) return;
+
+        const brand = prompt("Brand:", report.brand);
+        if (brand === null) return;
+
+        const description = prompt("Description:", report.description);
+        if (description === null) return;
+
+        const updatedReport = {
+            itemName: itemName,
+            category: category,
+            date: date,
+            location: location,
+            color: color,
+            brand: brand,
+            description: description,
+            photoPath: report.photoPath,
+            contactInfo: report.contactInfo
+        };
+
+        const response = await fetch("/api/reports/" + report.id, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedReport)
+        });
+
+        if (response.ok) {
+            alert("Report updated successfully.");
+            loadSubmissions();
+        } else {
+            const message = await response.text();
+            alert("Update Failed!\n\n" + message);
+        }
+    }
+
+    async function deleteReport(reportId) {
+        const confirmed = confirm(
+            "Are you sure you want to delete this report?"
+        );
+
+        if (!confirmed) {
             return;
         }
 
-        reports.forEach(report => {
-            const reportDiv = document.createElement("div");
-
-            reportDiv.innerHTML = `
-                <h3>${report.itemName}</h3>
-                <p><strong>Category:</strong> ${report.category}</p>
-                <p><strong>Date Lost:</strong> ${report.date}</p>
-                <p><strong>Location:</strong> ${report.location}</p>
-                <p><strong>Description:</strong> ${report.description}</p>
-                <p><strong>Status:</strong> ${report.status}</p>
-                <hr>
-            `;
-
-            container.appendChild(reportDiv);
+        const response = await fetch("/api/reports/" + reportId, {
+            method: "DELETE"
         });
+
+        const message = await response.text();
+
+        if (response.ok) {
+            alert("Report deleted successfully.");
+            loadSubmissions();
+        } else {
+            alert("Delete Failed!\n\n" + message);
+        }
     }
 
     loadSubmissions();

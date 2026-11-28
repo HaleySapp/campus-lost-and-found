@@ -36,9 +36,21 @@ public class ItemReportController {
 
     @PostMapping("/lost")
     public org.springframework.http.ResponseEntity<String> submitLostItem(
-            @RequestBody edu.uncw.campuslostfound.model.LostItemReport report) {
+            @RequestBody edu.uncw.campuslostfound.model.LostItemReport report,
+            jakarta.servlet.http.HttpSession session) {
+
+        String campusId =
+                (String) session.getAttribute("loggedInCampusId");
+
+        if (campusId == null) {
+            return org.springframework.http.ResponseEntity
+                    .status(org.springframework.http.HttpStatus.UNAUTHORIZED)
+                    .body("Login required.");
+        }
 
         try {
+            report.setOwnerCampusId(campusId);
+
             service.submitLostItem(report);
 
             return org.springframework.http.ResponseEntity.ok(
@@ -53,8 +65,82 @@ public class ItemReportController {
         }
     }
 
+    @org.springframework.web.bind.annotation.PutMapping("/{id}")
+    public org.springframework.http.ResponseEntity<?> updateReport(
+            @org.springframework.web.bind.annotation.PathVariable Long id,
+            @RequestBody edu.uncw.campuslostfound.model.LostItemReport updatedReport,
+            jakarta.servlet.http.HttpSession session) {
+
+        String campusId =
+                (String) session.getAttribute("loggedInCampusId");
+
+        if (campusId == null) {
+            return org.springframework.http.ResponseEntity
+                    .status(org.springframework.http.HttpStatus.UNAUTHORIZED)
+                    .body("Login required.");
+        }
+
+        try {
+            return org.springframework.http.ResponseEntity.ok(
+                    service.updateReportForUser(
+                            id,
+                            campusId,
+                            updatedReport
+                    )
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            return org.springframework.http.ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
+    public org.springframework.http.ResponseEntity<String> deleteReport(
+            @org.springframework.web.bind.annotation.PathVariable Long id,
+            jakarta.servlet.http.HttpSession session) {
+
+        String campusId =
+                (String) session.getAttribute("loggedInCampusId");
+
+        if (campusId == null) {
+            return org.springframework.http.ResponseEntity
+                    .status(org.springframework.http.HttpStatus.UNAUTHORIZED)
+                    .body("Login required.");
+        }
+
+        try {
+            service.deleteReportForUser(id, campusId);
+
+            return org.springframework.http.ResponseEntity.ok(
+                    "Report deleted successfully."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            return org.springframework.http.ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
+    }
+
     @GetMapping
-    public java.util.List<edu.uncw.campuslostfound.model.ItemReport> getMySubmissions() {
-        return service.getAllReports();
+    public org.springframework.http.ResponseEntity<?> getMySubmissions(
+            jakarta.servlet.http.HttpSession session) {
+
+        String campusId =
+                (String) session.getAttribute("loggedInCampusId");
+
+        if (campusId == null) {
+            return org.springframework.http.ResponseEntity
+                    .status(org.springframework.http.HttpStatus.UNAUTHORIZED)
+                    .body("Login required.");
+        }
+
+        return org.springframework.http.ResponseEntity.ok(
+                service.getReportsForUser(campusId)
+        );
     }
 }
