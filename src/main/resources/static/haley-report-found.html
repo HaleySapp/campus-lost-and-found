@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost &amp; Found — Report Found Item</title>
+    <link rel="stylesheet" href="/styles.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background-color: var(--navy, #17324d);
+            color: white;
+            padding: 22px 30px;
+            border-bottom: 5px solid var(--gold, #d5aa42);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        header p {
+            margin: 6px 0 0;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-card h2 {
+            margin-top: 0;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5df;
+            border-radius: 6px;
+            font: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid var(--teal, #008080);
+            outline-offset: 1px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            background-color: var(--teal, #008080);
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: var(--navy, #17324d);
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        #formMessage {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        #formMessage.success {
+            display: block;
+            background-color: #e8f5e9;
+            color: #205b2b;
+        }
+
+        #formMessage.error {
+            display: block;
+            background-color: #fdecea;
+            color: #8b2626;
+        }
+
+        .note {
+            color: #52606d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>Campus Lost &amp; Found</h1>
+    <p>Report a Found Item</p>
+</header>
+
+<nav class="site-nav" aria-label="Main navigation">
+    <a href="/haley-found-item.html">Community Posts</a>
+    <a href="/haley-report-found.html">Report Found Item</a>
+    <a href="/tyler-lost-item.html">Report Lost Item</a>
+    <a href="/tyler-my-submissions.html">My Submissions</a>
+    <a href="/sam-login.html">Login</a>
+</nav>
+
+<main>
+    <section class="form-card">
+        <h2>Found Something on Campus?</h2>
+
+        <p>
+            Submit information about the item you found.
+            Campus Security will review your report before
+            it becomes publicly available.
+        </p>
+
+        <form id="foundItemForm">
+
+            <div class="field">
+                <label for="itemName">Item Name *</label>
+                <input type="text" id="itemName" required
+                       maxlength="150"
+                       placeholder="Example: Silver Bracelet">
+            </div>
+
+            <div class="field">
+                <label for="category">Category *</label>
+                <select id="category" required>
+                    <option value="">Select a category</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Jewelry">Jewelry</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="Bags">Bags</option>
+                    <option value="Keys">Keys</option>
+                    <option value="Books">Books</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="date">Date Found *</label>
+                <input type="date" id="date" required>
+            </div>
+
+            <div class="field">
+                <label for="location">Location Found *</label>
+                <input type="text" id="location" required
+                       placeholder="Example: Randall Library">
+            </div>
+
+            <div class="field">
+                <label for="color">Color *</label>
+                <input type="text" id="color" required
+                       placeholder="Example: Silver">
+            </div>
+
+            <div class="field">
+                <label for="brand">Brand *</label>
+                <input type="text" id="brand" required
+                       placeholder="Example: Unknown">
+            </div>
+
+            <div class="field">
+                <label for="description">Description *</label>
+                <textarea id="description" required
+                          placeholder="Describe the found item."></textarea>
+            </div>
+
+            <div class="field">
+                <label for="photoPath">Photo Reference *</label>
+                <input type="text" id="photoPath" required
+                       placeholder="Example: /images/bracelet.jpg">
+                <p class="note">
+                    Temporary prototype field. This records a photo
+                    reference, not an uploaded photograph.
+                    Actual photo upload still needs implementation.
+                </p>
+            </div>
+
+            <div class="field">
+                <label for="contactInfo">Contact Information</label>
+                <input type="text" id="contactInfo"
+                       placeholder="Optional contact details">
+            </div>
+
+            <button type="submit" id="submitButton">
+                Submit Found Item Report
+            </button>
+
+            <div id="formMessage" role="status" aria-live="polite"></div>
+        </form>
+    </section>
+</main>
+
+<script>
+    const form = document.getElementById('foundItemForm');
+    const formMessage = document.getElementById('formMessage');
+    const submitButton = document.getElementById('submitButton');
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        formMessage.style.display = 'none';
+        formMessage.className = '';
+
+        const report = {
+            itemName: document.getElementById('itemName').value.trim(),
+            category: document.getElementById('category').value,
+            date: document.getElementById('date').value,
+            location: document.getElementById('location').value.trim(),
+            color: document.getElementById('color').value.trim(),
+            brand: document.getElementById('brand').value.trim(),
+            description: document.getElementById('description').value.trim(),
+            photoPath: document.getElementById('photoPath').value.trim(),
+            contactInfo: document.getElementById('contactInfo').value.trim()
+        };
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Submitting...';
+
+        try {
+            const response = await fetch('/api/reports/found', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(report)
+            });
+
+            const message = await response.text();
+
+            if (!response.ok) {
+                throw new Error(
+                    message || 'Unable to submit found-item report.'
+                );
+            }
+
+            formMessage.textContent = message;
+            formMessage.className = 'success';
+            formMessage.style.display = 'block';
+
+            form.reset();
+
+        } catch (error) {
+            formMessage.textContent =
+                error.message || 'Submission failed. Please try again.';
+
+            formMessage.className = 'error';
+            formMessage.style.display = 'block';
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Submit Found Item Report';
+        }
+    });
+</script>
+</body>
+</html>

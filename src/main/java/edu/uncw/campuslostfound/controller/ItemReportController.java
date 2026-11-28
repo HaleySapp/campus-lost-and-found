@@ -1,60 +1,84 @@
+
 package edu.uncw.campuslostfound.controller;
+
+import edu.uncw.campuslostfound.model.FoundItemReport;
+import edu.uncw.campuslostfound.model.ItemReport;
+import edu.uncw.campuslostfound.model.LostItemReport;
+import edu.uncw.campuslostfound.service.ItemReportService;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.GetMapping;
+
+import java.util.List;
 
 /**
  * Handles requests related to lost and found item reports.
  *
- * Planned responsibilities:
- * - Receive lost item report submissions from the user interface
- * - Receive found item report submissions from the user interface
+ * Responsibilities:
+ * - Receive lost-item submissions
+ * - Receive found-item submissions
  * - Send report requests to ItemReportService
- * - Return submission results to the user interface
- *
- * Related critical features:
- * - Community user posts a lost item.
- * - Community user posts a found item.
+ * - Return submission results to the frontend
  *
  * Prototype responsibilities:
- * - Lost item report: Tyler
- * - Found item report: Haley
+ * - Lost item reports: Tyler
+ * - Found item reports: Haley
  */
-
 @RestController
 @RequestMapping("/api/reports")
 public class ItemReportController {
 
-    private final edu.uncw.campuslostfound.service.ItemReportService service;
+    private final ItemReportService service;
 
-    public ItemReportController(
-            edu.uncw.campuslostfound.service.ItemReportService service) {
+    public ItemReportController(ItemReportService service) {
         this.service = service;
     }
 
+    // Tyler's existing lost-item submission endpoint
     @PostMapping("/lost")
-    public org.springframework.http.ResponseEntity<String> submitLostItem(
-            @RequestBody edu.uncw.campuslostfound.model.LostItemReport report) {
+    public ResponseEntity<String> submitLostItem(
+            @RequestBody LostItemReport report) {
 
         try {
             service.submitLostItem(report);
 
-            return org.springframework.http.ResponseEntity.ok(
+            return ResponseEntity.ok(
                     "Lost item report submitted for security review."
             );
 
         } catch (IllegalArgumentException e) {
-
-            return org.springframework.http.ResponseEntity
+            return ResponseEntity
                     .badRequest()
                     .body(e.getMessage());
         }
     }
 
+    // Haley's found-item submission endpoint
+    @PostMapping("/found")
+    public ResponseEntity<String> submitFoundItem(
+            @RequestBody FoundItemReport report) {
+
+        try {
+            service.submitFoundItem(report);
+
+            return ResponseEntity.ok(
+                    "Found item report submitted for security review."
+            );
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
+    }
+
+    // Existing report retrieval endpoint
     @GetMapping
-    public java.util.List<edu.uncw.campuslostfound.model.ItemReport> getMySubmissions() {
+    public List<ItemReport> getMySubmissions() {
         return service.getAllReports();
     }
 }

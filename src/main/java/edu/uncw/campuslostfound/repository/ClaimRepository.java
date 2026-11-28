@@ -1,22 +1,23 @@
+
 package edu.uncw.campuslostfound.repository;
 
-/**
- * Handles data access for item claims.
- *
- * Planned responsibilities:
- * - Store submitted claims
- * - Retrieve claim information
- * - Store claim status updates
- * - Maintain information needed for security staff verification
- *
- * Related features:
- * - Community user provides proof to claim an item.
- * - Security office staff approves claims by verifying user-provided proof.
- *
- * Note:
- * Claim functionality is represented in the initial architecture
- * but is not one of the three features selected for the prototype.
- */
-public class ClaimRepository {
+import edu.uncw.campuslostfound.model.Claim;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
+/**
+ * Handles database operations for ownership claims.
+ *
+ * Responsibilities:
+ * - Save ownership claims
+ * - Retrieve claims for security staff review
+ * - Retrieve claims associated with a found item
+ * - Save claim status changes
+ */
+@Repository
+public interface ClaimRepository extends JpaRepository<Claim, Long> {
+
+    List<Claim> findByItemReportId(Long itemReportId);
 }
