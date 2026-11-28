@@ -6,27 +6,29 @@ import edu.uncw.campuslostfound.model.ItemReport;
 import edu.uncw.campuslostfound.model.LostItemReport;
 import edu.uncw.campuslostfound.service.ItemReportService;
 
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 /**
- * Handles requests related to lost and found item reports.
+ * Handles lost-item and found-item reports.
  *
- * Responsibilities:
- * - Receive lost-item submissions
- * - Receive found-item submissions
- * - Send report requests to ItemReportService
- * - Return submission results to the frontend
+ * Tyler:
+ * - Lost-item submissions
+ * - User-owned report editing and deletion
+ * - Viewing the logged-in user's submissions
  *
- * Prototype responsibilities:
- * - Lost item reports: Tyler
- * - Found item reports: Haley
+ * Haley:
+ * - Found-item submissions
  */
 @RestController
 @RequestMapping("/api/reports")
@@ -38,12 +40,23 @@ public class ItemReportController {
         this.service = service;
     }
 
-    // Tyler's existing lost-item submission endpoint
+    // Tyler: Submit a lost-item report
     @PostMapping("/lost")
     public ResponseEntity<String> submitLostItem(
-            @RequestBody LostItemReport report) {
+            @RequestBody LostItemReport report,
+            HttpSession session) {
+
+        String campusId =
+                (String) session.getAttribute("loggedInCampusId");
+
+        if (campusId == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("Login required.");
+        }
 
         try {
+            report.setOwnerCampusId(campusId);
             service.submitLostItem(report);
 
             return ResponseEntity.ok(
@@ -57,12 +70,23 @@ public class ItemReportController {
         }
     }
 
-    // Haley's found-item submission endpoint
+    // Haley: Submit a found-item report
     @PostMapping("/found")
     public ResponseEntity<String> submitFoundItem(
-            @RequestBody FoundItemReport report) {
+            @RequestBody FoundItemReport report,
+            HttpSession session) {
+
+        String campusId =
+                (String) session.getAttribute("loggedInCampusId");
+
+        if (campusId == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("Login required.");
+        }
 
         try {
+            report.setOwnerCampusId(campusId);
             service.submitFoundItem(report);
 
             return ResponseEntity.ok(
@@ -76,9 +100,83 @@ public class ItemReportController {
         }
     }
 
-    // Existing report retrieval endpoint
+    // Tyler: Edit a report owned by the logged-in user
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateReport(
+            @PathVariable Long id,
+            @RequestBody LostItemReport updatedReport,
+            HttpSession session) {
+
+        String campusId =
+                (String) session.getAttribute("loggedInCampusId");
+
+        if (campusId == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("Login required.");
+        }
+
+        try {
+            return ResponseEntity.ok(
+                    service.updateReportForUser(
+                            id,
+                            campusId,
+                            updatedReport
+                    )
+            );
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
+    }
+
+    // Tyler: Delete a report owned by the logged-in user
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteReport(
+            @PathVariable Long id,
+            HttpSession session) {
+
+        String campusId =
+                (String) session.getAttribute("loggedInCampusId");
+
+        if (campusId == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("Login required.");
+        }
+
+        try {
+            service.deleteReportForUser(id, campusId);
+
+            return ResponseEntity.ok(
+                    "Report deleted successfully."
+            );
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
+    }
+
+    // Tyler: Retrieve only the logged-in user's submissions
     @GetMapping
-    public List<ItemReport> getMySubmissions() {
-        return service.getAllReports();
+    public ResponseEntity<?> getMySubmissions(
+            HttpSession session) {
+
+        String campusId =
+                (String) session.getAttribute("loggedInCampusId");
+
+        if (campusId == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body("Login required.");
+        }
+
+        return ResponseEntity.ok(
+                service.getReportsForUser(campusId)
+        );
     }
 }

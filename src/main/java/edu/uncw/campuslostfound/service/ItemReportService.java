@@ -115,8 +115,107 @@ public class ItemReportService {
         repository.save(report);
     }
 
-    public java.util.List<edu.uncw.campuslostfound.model.ItemReport> getAllReports() {
-        return repository.getAllReports();
+    public edu.uncw.campuslostfound.model.ItemReport updateReportForUser(
+            Long reportId,
+            String campusId,
+            edu.uncw.campuslostfound.model.LostItemReport updatedReport) {
+
+        edu.uncw.campuslostfound.model.ItemReport existing =
+                repository.findById(reportId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Report not found."));
+
+        if (!campusId.equals(existing.getOwnerCampusId())) {
+            throw new IllegalArgumentException(
+                    "You do not have permission to edit this report.");
+        }
+
+        if (existing.getStatus()
+                != edu.uncw.campuslostfound.model.ReportStatus.PENDING_REVIEW) {
+
+            throw new IllegalArgumentException(
+                    "Only reports pending review can be edited.");
+        }
+
+        java.util.List<String> invalidFields = new java.util.ArrayList<>();
+
+        validateRequiredField(updatedReport.getItemName(), "Item Name", invalidFields);
+        validateRequiredField(updatedReport.getCategory(), "Category", invalidFields);
+        validateRequiredField(updatedReport.getDate(), "Date Lost", invalidFields);
+        validateRequiredField(updatedReport.getLocation(), "Location", invalidFields);
+        validateRequiredField(updatedReport.getColor(), "Color", invalidFields);
+        validateRequiredField(updatedReport.getBrand(), "Brand", invalidFields);
+        validateRequiredField(updatedReport.getDescription(), "Description", invalidFields);
+
+        validateSafeField(
+                updatedReport.getContactInfo(),
+                "Contact Information",
+                invalidFields
+        );
+
+        validateSafeField(
+                updatedReport.getPhotoPath(),
+                "Photo",
+                invalidFields
+        );
+
+        if (!invalidFields.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Update failed. Please review: "
+                            + String.join(", ", invalidFields));
+        }
+
+        existing.setItemName(updatedReport.getItemName().trim());
+        existing.setCategory(updatedReport.getCategory().trim());
+        existing.setDate(updatedReport.getDate().trim());
+        existing.setLocation(updatedReport.getLocation().trim());
+        existing.setColor(updatedReport.getColor().trim());
+        existing.setBrand(updatedReport.getBrand().trim());
+        existing.setDescription(updatedReport.getDescription().trim());
+
+        if (updatedReport.getContactInfo() != null) {
+            existing.setContactInfo(
+                    updatedReport.getContactInfo().trim()
+            );
+        }
+
+        if (updatedReport.getPhotoPath() != null) {
+            existing.setPhotoPath(
+                    updatedReport.getPhotoPath().trim()
+            );
+        }
+
+        return repository.save(existing);
+    }
+
+    public java.util.List<edu.uncw.campuslostfound.model.ItemReport> getReportsForUser(
+            String campusId) {
+
+        return repository.findByOwnerCampusId(campusId);
+    }
+
+    public void deleteReportForUser(
+            Long reportId,
+            String campusId) {
+
+        edu.uncw.campuslostfound.model.ItemReport existing =
+                repository.findById(reportId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Report not found."));
+
+        if (!campusId.equals(existing.getOwnerCampusId())) {
+            throw new IllegalArgumentException(
+                    "You do not have permission to delete this report.");
+        }
+
+        if (existing.getStatus()
+                != edu.uncw.campuslostfound.model.ReportStatus.PENDING_REVIEW) {
+
+            throw new IllegalArgumentException(
+                    "Only reports pending review can be deleted.");
+        }
+
+        repository.delete(existing);
     }
 
     private void validateRequiredField(
