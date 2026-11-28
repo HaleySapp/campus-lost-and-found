@@ -1,32 +1,37 @@
+
 package edu.uncw.campuslostfound.repository;
 
 import edu.uncw.campuslostfound.model.ItemReport;
+import edu.uncw.campuslostfound.model.ReportStatus;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+
 /**
- * Handles data access for lost and found item reports.
+ * Handles database operations for lost and found item reports.
  *
- * Planned responsibilities:
- * - Store submitted lost item reports
- * - Store submitted found item reports
- * - Retrieve item reports
- * - Support updates to report information and status
+ * Tyler:
+ * - Store and retrieve user-owned reports
+ * - Support editing and deletion
  *
- * Related critical features:
- * - Community user posts a lost item.
- * - Community user posts a found item.
- *
- * Prototype responsibilities:
- * - Lost item report: Tyler
- * - Found item report: Haley
+ * Haley:
+ * - Store found-item reports
+ * - Retrieve approved reports for Community Posts
  */
-
 @Repository
-public interface ItemReportRepository extends JpaRepository<ItemReport, Long> {
+public interface ItemReportRepository
+        extends JpaRepository<ItemReport, Long> {
 
+    // Existing report retrieval
     default List<ItemReport> getAllReports() {
         return findAll();
     }
+
+    // Tyler: Retrieve reports owned by the logged-in user
+    List<ItemReport> findByOwnerCampusId(String ownerCampusId);
+
+    // Haley: Retrieve only security-approved reports
+    List<ItemReport> findByStatus(ReportStatus status);
 }

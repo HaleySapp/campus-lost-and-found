@@ -13,12 +13,12 @@
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
+            background: #f4f6f8;
             color: #222;
         }
 
         header {
-            background-color: var(--navy, #17324d);
+            background: var(--navy, #17324d);
             color: white;
             padding: 22px 30px;
             border-bottom: 5px solid var(--gold, #d5aa42);
@@ -37,14 +37,14 @@
             background: white;
             padding: 30px;
             border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 2px 8px rgba(0,0,0,.08);
         }
 
         .welcome { text-align: center; }
         .welcome h2 { margin-top: 0; }
 
         button {
-            background-color: var(--teal, #008080);
+            background: var(--teal, #008080);
             color: white;
             border: none;
             padding: 12px 22px;
@@ -53,21 +53,18 @@
             cursor: pointer;
         }
 
-        button:hover {
-            background-color: var(--navy, #17324d);
-        }
+        button:hover { background: var(--navy, #17324d); }
+        button:disabled { opacity: .6; cursor: wait; }
+
+        .secondary { background: #697785; }
 
         #posts, #itemDetails {
             display: none;
             margin-top: 30px;
         }
 
-        .post {
-            padding: 22px;
-            margin-bottom: 18px;
-        }
-
-        .post h3 { margin-top: 0; }
+        .post { padding: 22px; margin-bottom: 18px; }
+        .post h3 { margin-top: 8px; }
 
         .category {
             font-size: 14px;
@@ -82,31 +79,13 @@
 
         .match-button { margin-top: 12px; }
 
-        #successMessage, #errorMessage {
-            display: none;
-            margin-top: 20px;
-            padding: 18px;
-            border-radius: 8px;
-            line-height: 1.5;
-        }
-
-        #successMessage { background-color: #e8f5e9; }
-        #errorMessage { background-color: #fdecea; }
-        #feedStatus { color: #52606d; }
-
         .note {
             color: #52606d;
             font-size: 14px;
             line-height: 1.5;
         }
 
-        .choice-buttons {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .secondary { background-color: #697785; }
+        #feedStatus { color: #52606d; }
 
         .filters {
             display: grid;
@@ -115,32 +94,72 @@
             margin: 20px 0;
         }
 
-        .filter-field label {
+        .filter-field label, .form-field label {
             display: block;
             font-weight: bold;
             margin-bottom: 8px;
             color: var(--navy, #17324d);
         }
 
-        #searchInput, #categoryFilter {
+        #searchInput, #categoryFilter,
+        .form-field input, .form-field textarea {
             width: 100%;
             padding: 14px;
             border: 2px solid #ccd6dd;
             border-radius: 8px;
-            font-size: 16px;
-            background-color: white;
+            font: inherit;
+            background: white;
         }
 
-        #searchInput:focus, #categoryFilter:focus {
+        #searchInput:focus, #categoryFilter:focus,
+        .form-field input:focus, .form-field textarea:focus {
             outline: none;
             border-color: var(--teal, #008080);
-            box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.12);
+        }
+
+        .choice-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        #claimSection {
+            display: none;
+            margin-top: 25px;
+            padding: 25px;
+            background: #f4f8fa;
+            border: 1px solid #d5e1e8;
+            border-radius: 8px;
+        }
+
+        .form-field { margin-bottom: 18px; }
+
+        .form-field textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        #successMessage, #errorMessage, #claimMessage {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+
+        #successMessage, .message-success {
+            background: #e8f5e9;
+            color: #205b2b;
+        }
+
+        #errorMessage, .message-error {
+            background: #fdecea;
+            color: #8b2626;
         }
 
         @media (max-width: 600px) {
-            .filters {
-                grid-template-columns: 1fr;
-            }
+            .filters { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -161,35 +180,28 @@
 </nav>
 
 <main>
-
     <section class="welcome">
         <h2>Looking for a Lost or Found Item?</h2>
-
         <p>
-            Browse community reports to find an item that
-            matches your description.
+            Browse approved community reports to find an item
+            that matches your description.
         </p>
-
         <button type="button" id="viewPostsButton">
             View Posts
         </button>
     </section>
 
-    <section id="posts" aria-label="Item reports">
+    <section id="posts" aria-label="Approved item reports">
         <h2>Recent Item Reports</h2>
 
         <p class="note">
-            Sprint prototype preview: reports may still be
-            pending security review. Public approval
-            restrictions are not yet enforced by the report
-            retrieval endpoint.
+            Only reports approved by Campus Security
+            are displayed here.
         </p>
 
         <div class="filters">
-
             <div class="filter-field">
                 <label for="searchInput">Search Items</label>
-
                 <input
                         type="search"
                         id="searchInput"
@@ -199,15 +211,11 @@
             </div>
 
             <div class="filter-field">
-                <label for="categoryFilter">
-                    Filter by Category
-                </label>
-
+                <label for="categoryFilter">Filter by Category</label>
                 <select id="categoryFilter">
                     <option value="">All Categories</option>
                 </select>
             </div>
-
         </div>
 
         <p id="feedStatus" role="status"></p>
@@ -215,47 +223,94 @@
     </section>
 
     <section id="itemDetails" aria-label="Selected item details">
-
         <h2 id="selectedItemName">Item Details</h2>
-
         <div id="selectedItemInfo" class="details"></div>
 
-        <p>Does this description match the item you found?</p>
-
         <div class="choice-buttons">
-
             <button type="button" id="haveFoundButton">
                 Have Found
             </button>
 
-            <button type="button"
-                    id="notMatchButton"
+            <button type="button" id="claimItemButton">
+                Claim Item
+            </button>
+
+            <button type="button" id="notMatchButton"
                     class="secondary">
                 Not a Match
             </button>
 
-            <button type="button"
-                    id="backButton"
+            <button type="button" id="backButton"
                     class="secondary">
                 Back to Posts
             </button>
-
         </div>
 
         <div id="successMessage" role="status">
             <strong>Thank you!</strong>
             This item has been identified as a possible match.
-            Please take the found item to the Campus Security Office
-            so staff can verify the item and complete the return process.
+            Please bring the found item to Campus Security
+            for verification.
+            This action does not submit an ownership claim.
         </div>
 
         <div id="errorMessage" role="alert">
             <strong>Item does not match.</strong>
-            Please return to Community Posts and continue searching.
+            Return to Community Posts and continue searching.
         </div>
 
-    </section>
+        <section id="claimSection" aria-label="Ownership claim">
+            <h3>Submit an Ownership Claim</h3>
 
+            <p class="note">
+                Provide information that Campus Security
+                can use to verify that the item belongs to you.
+                Submitting a claim does not guarantee its approval.
+            </p>
+
+            <form id="claimForm">
+                <div class="form-field">
+                    <label for="claimContact">
+                        Contact Information *
+                    </label>
+
+                    <input
+                            type="text"
+                            id="claimContact"
+                            maxlength="255"
+                            required
+                            placeholder="Email or phone number"
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="ownershipProof">
+                        Proof of Ownership *
+                    </label>
+
+                    <textarea
+                            id="ownershipProof"
+                            minlength="10"
+                            maxlength="255"
+                            required
+                            placeholder="Describe unique details that help verify ownership."
+                    ></textarea>
+                </div>
+
+                <button type="submit" id="submitClaimButton">
+                    Submit Claim
+                </button>
+
+                <button type="button" id="cancelClaimButton"
+                        class="secondary">
+                    Cancel
+                </button>
+
+                <div id="claimMessage" role="status"
+                     aria-live="polite"></div>
+            </form>
+        </section>
+    </section>
 </main>
 
 <script>
@@ -268,8 +323,27 @@
     const postsList = document.getElementById('postsList');
     const searchInput = document.getElementById('searchInput');
     const categoryFilter = document.getElementById('categoryFilter');
+
     const successMessage = document.getElementById('successMessage');
     const errorMessage = document.getElementById('errorMessage');
+
+    const haveFoundButton =
+        document.getElementById('haveFoundButton');
+
+    const claimItemButton =
+        document.getElementById('claimItemButton');
+
+    const claimSection =
+        document.getElementById('claimSection');
+
+    const claimForm =
+        document.getElementById('claimForm');
+
+    const claimMessage =
+        document.getElementById('claimMessage');
+
+    const submitClaimButton =
+        document.getElementById('submitClaimButton');
 
     function addDetail(container, label, value) {
         const paragraph = document.createElement('p');
@@ -289,31 +363,41 @@
         container.appendChild(paragraph);
     }
 
+    function resetDetailMessages() {
+        successMessage.style.display = 'none';
+        errorMessage.style.display = 'none';
+        claimSection.style.display = 'none';
+        claimMessage.style.display = 'none';
+        claimMessage.className = '';
+        claimMessage.textContent = '';
+        claimForm.reset();
+    }
+
     async function showPosts() {
         selectedReport = null;
 
         postsSection.style.display = 'block';
         itemDetails.style.display = 'none';
-        successMessage.style.display = 'none';
-        errorMessage.style.display = 'none';
+
+        resetDetailMessages();
 
         postsList.replaceChildren();
         feedStatus.textContent = 'Loading community posts...';
 
         try {
-            const response = await fetch('/api/reports', {
+            const response = await fetch('/api/reports/public', {
                 cache: 'no-store',
                 credentials: 'same-origin'
             });
 
             if (!response.ok) {
-                throw new Error('Request failed');
+                throw new Error('Unable to retrieve approved reports.');
             }
 
             const data = await response.json();
 
             if (!Array.isArray(data)) {
-                throw new Error('Unexpected response');
+                throw new Error('Unexpected response from server.');
             }
 
             reports = data;
@@ -327,8 +411,8 @@
             postsList.replaceChildren();
 
             feedStatus.textContent =
-                'Unable to load community posts. Make sure Spring Boot ' +
-                'is running and that you are logged in.';
+                'Unable to load community posts. ' +
+                'Please check your connection or login.';
         }
     }
 
@@ -340,7 +424,6 @@
         const allOption = document.createElement('option');
         allOption.value = '';
         allOption.textContent = 'All Categories';
-
         categoryFilter.appendChild(allOption);
 
         const categories = [...new Set(
@@ -353,10 +436,8 @@
 
         categories.forEach(categoryName => {
             const option = document.createElement('option');
-
             option.value = categoryName;
             option.textContent = categoryName;
-
             categoryFilter.appendChild(option);
         });
 
@@ -406,8 +487,15 @@
 
             const category = document.createElement('div');
             category.className = 'category';
+
+            const reportType =
+                report.reportType === 'FOUND'
+                    ? 'Found Item'
+                    : 'Lost Item';
+
             category.textContent =
-                report.category || 'Uncategorized';
+                reportType + ' • ' +
+                (report.category || 'Uncategorized');
 
             const heading = document.createElement('h3');
             heading.textContent =
@@ -419,7 +507,6 @@
             addDetail(details, 'Location', report.location);
             addDetail(details, 'Color', report.color);
             addDetail(details, 'Description', report.description);
-            addDetail(details, 'Status', report.status);
 
             const button = document.createElement('button');
             button.type = 'button';
@@ -437,22 +524,19 @@
 
         feedStatus.textContent =
             matchCount === 0
-                ? 'No matching item reports found.'
+                ? 'No matching approved reports found.'
                 : `${matchCount} matching report(s) found.`;
     }
 
     function openItem(index) {
         selectedReport = reports[index];
 
-        if (!selectedReport) {
-            return;
-        }
+        if (!selectedReport) return;
 
         postsSection.style.display = 'none';
         itemDetails.style.display = 'block';
 
-        successMessage.style.display = 'none';
-        errorMessage.style.display = 'none';
+        resetDetailMessages();
 
         document.getElementById('selectedItemName').textContent =
             selectedReport.itemName || 'Unnamed Item';
@@ -460,6 +544,7 @@
         const info = document.getElementById('selectedItemInfo');
         info.replaceChildren();
 
+        addDetail(info, 'Report Type', selectedReport.reportType);
         addDetail(info, 'Category', selectedReport.category);
         addDetail(info, 'Date', selectedReport.date);
         addDetail(info, 'Location', selectedReport.location);
@@ -467,31 +552,130 @@
         addDetail(info, 'Brand', selectedReport.brand);
         addDetail(info, 'Description', selectedReport.description);
         addDetail(info, 'Status', selectedReport.status);
+
+        const isFound = selectedReport.reportType === 'FOUND';
+
+        claimItemButton.style.display =
+            isFound ? 'inline-block' : 'none';
+
+        haveFoundButton.style.display =
+            isFound ? 'none' : 'inline-block';
     }
 
     function confirmFound() {
-        if (!selectedReport) {
+        if (!selectedReport ||
+            selectedReport.reportType !== 'LOST') {
             return;
         }
 
         errorMessage.style.display = 'none';
+        claimSection.style.display = 'none';
         successMessage.style.display = 'block';
     }
 
     function showIncorrectMatch() {
-        if (!selectedReport) {
+        if (!selectedReport) return;
+
+        successMessage.style.display = 'none';
+        claimSection.style.display = 'none';
+        errorMessage.style.display = 'block';
+    }
+
+    function openClaimForm() {
+        if (!selectedReport ||
+            selectedReport.reportType !== 'FOUND' ||
+            selectedReport.status !== 'APPROVED') {
             return;
         }
 
         successMessage.style.display = 'none';
-        errorMessage.style.display = 'block';
+        errorMessage.style.display = 'none';
+        claimSection.style.display = 'block';
+
+        claimMessage.style.display = 'none';
+        claimMessage.textContent = '';
+        claimMessage.className = '';
     }
+
+    claimForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        if (!selectedReport ||
+            selectedReport.reportType !== 'FOUND' ||
+            selectedReport.status !== 'APPROVED') {
+            return;
+        }
+
+        const request = {
+            itemReportId: selectedReport.id,
+            claimantContact:
+                document.getElementById('claimContact').value.trim(),
+            proofOfOwnership:
+                document.getElementById('ownershipProof').value.trim()
+        };
+
+        submitClaimButton.disabled = true;
+        submitClaimButton.textContent = 'Submitting...';
+
+        claimMessage.style.display = 'none';
+
+        try {
+            const response = await fetch('/api/claims', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(request)
+            });
+
+            const responseText = await response.text();
+
+            if (!response.ok) {
+                let errorMessageText = responseText;
+
+                try {
+                    const parsed = JSON.parse(responseText);
+                    errorMessageText =
+                        parsed.message || parsed.error || responseText;
+                } catch (ignored) {}
+
+                throw new Error(
+                    errorMessageText || 'Claim submission failed.'
+                );
+            }
+
+            const result = JSON.parse(responseText);
+
+            claimMessage.textContent =
+                result.message +
+                ' Claim ID: ' + result.claimId +
+                '. Status: ' + result.status;
+
+            claimMessage.className = 'message-success';
+            claimMessage.style.display = 'block';
+
+            claimForm.reset();
+
+        } catch (error) {
+            claimMessage.textContent =
+                error.message || 'Unable to submit claim.';
+
+            claimMessage.className = 'message-error';
+            claimMessage.style.display = 'block';
+
+        } finally {
+            submitClaimButton.disabled = false;
+            submitClaimButton.textContent = 'Submit Claim';
+        }
+    });
 
     document.getElementById('viewPostsButton')
         .addEventListener('click', showPosts);
 
-    document.getElementById('haveFoundButton')
-        .addEventListener('click', confirmFound);
+    haveFoundButton.addEventListener('click', confirmFound);
+
+    claimItemButton.addEventListener('click', openClaimForm);
 
     document.getElementById('notMatchButton')
         .addEventListener('click', showIncorrectMatch);
@@ -499,8 +683,13 @@
     document.getElementById('backButton')
         .addEventListener('click', showPosts);
 
-    searchInput.addEventListener('input', renderPosts);
+    document.getElementById('cancelClaimButton')
+        .addEventListener('click', () => {
+            claimSection.style.display = 'none';
+            claimForm.reset();
+        });
 
+    searchInput.addEventListener('input', renderPosts);
     categoryFilter.addEventListener('change', renderPosts);
 </script>
 

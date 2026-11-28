@@ -41,6 +41,7 @@ public class ItemReport {
     private String description;
     private String photoPath;
     private String contactInfo;
+    private String ownerCampusId;
 
     @Enumerated(EnumType.STRING)
     private ReportStatus status;
@@ -112,6 +113,8 @@ public class ItemReport {
     }
     public Long getId() {return id;}
 
+    public String getOwnerCampusId() { return ownerCampusId; }
+
     public void setItemName(String itemName) {
         this.itemName = itemName;
     }
@@ -151,5 +154,7 @@ public class ItemReport {
     public void setStatus(ReportStatus status) {
         this.status = status;
     }
+
+    public void setOwnerCampusId(String ownerCampusId) { this.ownerCampusId = ownerCampusId; }
 
 }
