@@ -1,11 +1,105 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Security Staff - Report Review</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Report Management</title>
     <link rel="stylesheet" href="/styles.css">
+
+    <style>
+        .report-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--teal);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .report-card h3 {
+            color: var(--navy);
+            margin-top: 0;
+        }
+
+        .report-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .report-actions button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--teal);
+            color: white;
+            cursor: pointer;
+        }
+
+        .report-actions button:hover {
+            background-color: var(--navy);
+        }
+
+        .report-actions .delete-button {
+            background-color: #b91c1c;
+        }
+
+        .report-actions .delete-button:hover {
+            background-color: #991b1b;
+        }
+
+        #statusFilter {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border: 1px solid #bbb;
+        }
+
+        #message {
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .edit-form {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f4f6f8;
+            border-radius: 6px;
+        }
+
+        .edit-form label {
+            display: block;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .edit-form input,
+        .edit-form textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        .edit-form button {
+            margin-top: 15px;
+            margin-right: 10px;
+        }
+
+        .priority-select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #bbb;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
 </head>
+
 <body>
 
 <nav class="site-nav">
@@ -16,19 +110,38 @@
 </nav>
 
 <header>
-    <h1>Security Staff - Report Review</h1>
-    <p>Review and approve pending lost item reports.</p>
+    <h1>Staff Report Management</h1>
+    <p>Review, approve, edit, delete, and resolve item reports.</p>
 </header>
 
 <main>
-    <h2>Pending Reports</h2>
+
+    <h2>Manage Reports</h2>
+
+
+    <!-- Filter reports by their current status -->
+    <label for="statusFilter">Filter Reports:</label>
+
+    <select id="statusFilter">
+        <option value="ALL">All Reports</option>
+        <option value="PENDING_REVIEW">Pending Review</option>
+        <option value="APPROVED">Approved</option>
+        <option value="CLAIMED">Claimed</option>
+        <option value="RETURNED">Returned</option>
+        <option value="ARCHIVED">Archived</option>
+    </select>
+
+    <p id="message" role="status"></p>
+
     <div id="reports"></div>
-    <p id="message"></p>
+
 </main>
 
 <script>
-    // Load reports waiting for approval
-    async function loadReports() {
+
+    // Load all reports from the backend
+    async function loadReports(successMessage = "") {
+
         const container = document.getElementById("reports");
         const message = document.getElementById("message");
 
@@ -36,70 +149,452 @@
         message.textContent = "Loading reports...";
 
         try {
-            const response = await fetch("/api/staff/reports/pending");
+
+            const response = await fetch("/api/staff/reports/all");
 
             if (!response.ok) {
-                message.textContent = "Access denied or login required.";
+                message.textContent =
+                    "Access denied or login required.";
                 return;
             }
 
             const reports = await response.json();
-            message.textContent = "";
 
-            if (reports.length === 0) {
-                message.textContent = "No reports waiting for approval.";
+            // Check the logged-in user's role.
+            const authResponse = await fetch("/api/auth/status");
+            const auth = authResponse.ok ? await authResponse.json() : {};
+            const isAdmin = auth.authenticated === true &&
+                auth.role === "CAMPUS_ADMINISTRATOR";
+
+            // Display higher priority reports first.
+            const priorityRank = { LOW: 0, MEDIUM: 1, HIGH: 2 };
+            reports.sort((a, b) =>
+                (priorityRank[b.priority] ?? 0) - (priorityRank[a.priority] ?? 0));
+
+            // Get the selected report status
+            const selectedStatus =
+                document.getElementById("statusFilter").value;
+
+            let filteredReports = reports;
+
+            // Only display reports matching the selected status
+            if (selectedStatus !== "ALL") {
+
+                filteredReports = reports.filter(function(report) {
+
+                    return report.status === selectedStatus;
+
+                });
+            }
+
+            message.textContent = successMessage;
+
+            if (filteredReports.length === 0) {
+
+                message.textContent = successMessage
+                    ? successMessage + " No matching reports."
+                    : "No matching reports found.";
+
                 return;
             }
 
-            for (const report of reports) {
+            // Create a card for each report
+            for (const report of filteredReports) {
+
                 const div = document.createElement("div");
-                div.className = "login-card";
-                div.style.marginBottom = "20px";
+                div.className = "report-card";
 
                 const title = document.createElement("h3");
                 title.textContent = report.itemName;
 
-                const location = document.createElement("p");
-                location.textContent = "Location: " + report.location;
+                div.appendChild(title);
 
-                const status = document.createElement("p");
-                status.textContent = "Status: " + report.status;
+                // Display the report information
+                addReportDetail(div, "Report ID", report.id);
+                addReportDetail(div, "Category", report.category);
+                addReportDetail(div, "Location", report.location);
+                addReportDetail(div, "Date", report.date);
+                addReportDetail(div, "Color", report.color);
+                addReportDetail(div, "Brand", report.brand);
+                addReportDetail(div, "Description", report.description);
+                addReportDetail(div, "Status", report.status);
+                addReportDetail(div, "Priority", report.priority ?? "Not available");
 
-                const button = document.createElement("button");
-                button.textContent = "Approve Report";
-
-                button.addEventListener("click", async function() {
-                    button.disabled = true;
-
-                    try {
-                        const result = await fetch(
-                            "/api/staff/reports/" + report.id + "/approve",
-                            { method: "POST" }
-                        );
-
-                        if (result.ok) {
-                            message.textContent = "Report approved successfully!";
-                            await loadReports();
-                        } else {
-                            message.textContent = "Approval failed.";
-                            button.disabled = false;
-                        }
-                    } catch (error) {
-                        message.textContent = "Unable to contact server.";
-                        button.disabled = false;
+                // Only administrators can change priority.
+                if (isAdmin) {
+                    const label = document.createElement("label");
+                    label.textContent = "Change Priority: ";
+                    const select = document.createElement("select");
+                    select.className = "priority-select";
+                    for (const priority of ["LOW", "MEDIUM", "HIGH"]) {
+                        const option = document.createElement("option");
+                        option.value = priority;
+                        option.textContent = priority;
+                        select.appendChild(option);
                     }
+                    select.value = report.priority ?? "LOW";
+                    select.addEventListener("change", function() {
+                        updatePriority(report.id, select, report.priority ?? "LOW");
+                    });
+                    label.appendChild(select);
+                    div.appendChild(label);
+                }
+
+                const actions = document.createElement("div");
+                actions.className = "report-actions";
+
+                // Only pending reports can be approved
+                if (report.status === "PENDING_REVIEW") {
+
+                    const approveButton =
+                        document.createElement("button");
+
+                    approveButton.textContent = "Approve Report";
+
+                    approveButton.addEventListener("click", function() {
+                        approveReport(report.id, approveButton);
+                    });
+
+                    actions.appendChild(approveButton);
+                }
+
+                // Create the edit button
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit Report";
+
+                editButton.addEventListener("click", function() {
+
+                    showEditForm(report, div);
+
                 });
 
-                div.append(title, location, status, button);
+                actions.appendChild(editButton);
+
+                // Approved or claimed items can be returned
+                if (report.status === "APPROVED" ||
+                    report.status === "CLAIMED") {
+
+                    const returnButton =
+                        document.createElement("button");
+
+                    returnButton.textContent = "Mark as Returned";
+
+                    returnButton.addEventListener("click", function() {
+                        returnReport(report.id, returnButton);
+                    });
+
+                    actions.appendChild(returnButton);
+                }
+
+                // Create the delete button
+                const deleteButton = document.createElement("button");
+
+                deleteButton.textContent = "Delete Report";
+                deleteButton.className = "delete-button";
+
+                deleteButton.addEventListener("click", function() {
+                    deleteReport(report.id, deleteButton);
+                });
+
+                actions.appendChild(deleteButton);
+
+                div.appendChild(actions);
+
                 container.appendChild(div);
             }
+
         } catch (error) {
+
             message.textContent = "Unable to load reports.";
+
+            console.error(error);
         }
     }
 
+
+    // Safely display report information
+    function addReportDetail(container, label, value) {
+
+        const detail = document.createElement("p");
+
+        detail.textContent = label + ": " + (value ?? "");
+
+        container.appendChild(detail);
+    }
+
+
+    // Approve a pending report
+    async function approveReport(id, button) {
+
+        await sendReportRequest(
+            "/api/staff/reports/" + id + "/approve",
+            "POST",
+            "Report approved successfully!",
+            button
+        );
+    }
+
+
+    // Permanently delete a report
+    async function deleteReport(id, button) {
+
+        // Ask for confirmation before deleting
+        const confirmed = confirm(
+            "Are you sure you want to permanently delete this report?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        await sendReportRequest(
+            "/api/reports/staff/" + id,
+            "DELETE",
+            "Report deleted successfully!",
+            button
+        );
+    }
+
+
+    // Mark an item as returned to its owner
+    async function returnReport(id, button) {
+
+        const confirmed = confirm(
+            "Has this item been returned to its owner?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        await sendReportRequest(
+            "/api/staff/reports/" + id + "/return",
+            "PUT",
+            "Item marked as returned successfully!",
+            button
+        );
+    }
+
+
+    // Send approval, deletion, or return requests
+    async function sendReportRequest(url, method, successMessage, button) {
+
+        const message = document.getElementById("message");
+
+        button.disabled = true;
+
+        try {
+
+            const response = await fetch(url, {
+                method: method
+            });
+
+            if (response.ok) {
+
+                await loadReports(successMessage);
+
+            } else {
+
+                message.textContent =
+                    await getErrorMessage(response);
+
+                button.disabled = false;
+            }
+
+        } catch (error) {
+
+            message.textContent = "Unable to contact server.";
+
+            button.disabled = false;
+        }
+    }
+
+
+    // Create a form to edit a report
+    function showEditForm(report, card) {
+
+        // Prevent multiple edit forms on the same report
+        if (card.querySelector(".edit-form")) {
+            return;
+        }
+
+        const form = document.createElement("form");
+        form.className = "edit-form";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Edit Report";
+
+        form.appendChild(heading);
+
+        // Create input fields using the existing report information
+        const fields = [
+            ["itemName", "Item Name"],
+            ["category", "Category"],
+            ["date", "Date"],
+            ["location", "Location"],
+            ["color", "Color"],
+            ["brand", "Brand"],
+            ["description", "Description"]
+        ];
+
+        for (const field of fields) {
+
+            const label = document.createElement("label");
+            label.textContent = field[1];
+
+            const input = document.createElement(
+                field[0] === "description" ? "textarea" : "input"
+            );
+
+            input.name = field[0];
+            input.value = report[field[0]] ?? "";
+            input.required = true;
+
+            label.appendChild(input);
+            form.appendChild(label);
+        }
+
+        // Create the save button
+        const saveButton = document.createElement("button");
+
+        saveButton.type = "submit";
+        saveButton.textContent = "Save Changes";
+
+        form.appendChild(saveButton);
+
+        // Create the cancel button
+        const cancelButton = document.createElement("button");
+
+        cancelButton.type = "button";
+        cancelButton.textContent = "Cancel";
+
+        cancelButton.addEventListener("click", function() {
+
+            form.remove();
+
+        });
+
+        form.appendChild(cancelButton);
+
+        // Save changes when the form is submitted
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const updatedReport = {};
+
+            // Collect the updated information
+            for (const field of fields) {
+
+                updatedReport[field[0]] =
+                    form.elements[field[0]].value;
+            }
+
+            saveButton.disabled = true;
+
+            await updateReport(report.id, updatedReport);
+
+            saveButton.disabled = false;
+
+        });
+
+        card.appendChild(form);
+    }
+
+
+    // Send updated report information to the backend
+    async function updateReport(id, updatedReport) {
+
+        const message = document.getElementById("message");
+
+        try {
+
+            const response = await fetch(
+                "/api/reports/staff/" + id,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(updatedReport)
+                }
+            );
+
+            if (response.ok) {
+
+                await loadReports("Report updated successfully!");
+
+            } else {
+
+                message.textContent =
+                    await getErrorMessage(response);
+            }
+
+        } catch (error) {
+
+            message.textContent = "Unable to update report.";
+        }
+    }
+
+
+    // Send the selected priority to the administrator-only endpoint.
+    async function updatePriority(id, select, originalPriority) {
+        const message = document.getElementById("message");
+        select.disabled = true;
+        try {
+            const response = await fetch("/api/staff/reports/" + id + "/priority", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ priority: select.value })
+            });
+            if (response.ok) {
+                await loadReports("Report priority updated successfully!");
+            } else {
+                message.textContent = await getErrorMessage(response);
+                select.value = originalPriority;
+            }
+        } catch (error) {
+            message.textContent = "Unable to update priority.";
+            select.value = originalPriority;
+        } finally {
+            select.disabled = false;
+        }
+    }
+
+    // Read error messages returned by the backend
+    async function getErrorMessage(response) {
+
+        const contentType =
+            response.headers.get("Content-Type") || "";
+
+        if (contentType.includes("application/json")) {
+
+            const data = await response.json();
+
+            return data.message || "Request failed.";
+        }
+
+        return await response.text() || "Request failed.";
+    }
+
+
+    // Reload reports when the selected filter changes
+    document.getElementById("statusFilter")
+        .addEventListener("change", function() {
+
+            loadReports();
+
+        });
+
+
+    
+
+
+    // Load reports when the page opens
     loadReports();
+
 </script>
+<script src="/navigation.js"></script>
 
 </body>
 </html>

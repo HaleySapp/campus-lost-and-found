@@ -1,23 +1,15 @@
 package edu.uncw.campuslostfound.service;
+
 import org.springframework.stereotype.Service;
+import edu.uncw.campuslostfound.model.ReportPriority;
 
 /**
  * Contains the business logic for lost and found item reports.
  *
- * Planned responsibilities:
- * - Process lost item report submissions
- * - Process found item report submissions
- * - Validate required report information
- * - Set newly submitted reports to pending review
- * - Send report data to ItemReportRepository for storage
- *
- * Related critical features:
- * - Community user posts a lost item.
- * - Community user posts a found item.
- *
  * Prototype responsibilities:
  * - Lost item report: Tyler
  * - Found item report: Haley
+ * - Staff report management and priority: Samuel
  */
 @Service
 public class ItemReportService {
@@ -71,8 +63,17 @@ public class ItemReportService {
             report.setPhotoPath(report.getPhotoPath().trim());
         }
 
+        // Samuel: All new reports start with low priority
+        report.setPriority(ReportPriority.LOW);
+
+        // Make sure new reports require staff approval
+        report.setStatus(
+                edu.uncw.campuslostfound.model.ReportStatus.PENDING_REVIEW
+        );
+
         repository.save(report);
     }
+
     public void submitFoundItem(
             edu.uncw.campuslostfound.model.FoundItemReport report) {
 
@@ -111,6 +112,14 @@ public class ItemReportService {
         if (report.getContactInfo() != null) {
             report.setContactInfo(report.getContactInfo().trim());
         }
+
+        // Samuel: All new reports start with low priority
+        report.setPriority(ReportPriority.LOW);
+
+        // Make sure new reports require staff approval
+        report.setStatus(
+                edu.uncw.campuslostfound.model.ReportStatus.PENDING_REVIEW
+        );
 
         repository.save(report);
     }
@@ -201,6 +210,10 @@ public class ItemReportService {
                         edu.uncw.campuslostfound.model.ReportStatus.APPROVED
                 );
 
+        // Samuel: Sort reports from highest to lowest priority
+        approvedReports.sort((a, b) ->
+                b.getPriority().compareTo(a.getPriority()));
+
         java.util.List<java.util.Map<String, Object>> publicReports =
                 new java.util.ArrayList<>();
 
@@ -210,12 +223,14 @@ public class ItemReportService {
                     new java.util.LinkedHashMap<>();
 
             publicReport.put("id", report.getId());
+
             publicReport.put(
                     "reportType",
                     report instanceof edu.uncw.campuslostfound.model.FoundItemReport
                             ? "FOUND"
                             : "LOST"
             );
+
             publicReport.put("itemName", report.getItemName());
             publicReport.put("category", report.getCategory());
             publicReport.put("date", report.getDate());
@@ -224,6 +239,9 @@ public class ItemReportService {
             publicReport.put("brand", report.getBrand());
             publicReport.put("description", report.getDescription());
             publicReport.put("status", report.getStatus());
+
+            // Samuel: Send the report priority to Community Posts
+            publicReport.put("priority", report.getPriority());
 
             publicReports.add(publicReport);
         }
@@ -251,6 +269,59 @@ public class ItemReportService {
             throw new IllegalArgumentException(
                     "Only reports pending review can be deleted.");
         }
+
+        repository.delete(existing);
+    }
+
+    // Samuel: Allow authorized staff to edit any report
+    public void updateReportForStaff(
+            Long reportId,
+            edu.uncw.campuslostfound.model.LostItemReport updatedReport) {
+
+        // Find the existing report
+        edu.uncw.campuslostfound.model.ItemReport existing =
+                repository.findById(reportId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Report not found."));
+
+        // Check that the updated information is valid
+        java.util.List<String> invalidFields =
+                new java.util.ArrayList<>();
+
+        validateRequiredField(updatedReport.getItemName(), "Item Name", invalidFields);
+        validateRequiredField(updatedReport.getCategory(), "Category", invalidFields);
+        validateRequiredField(updatedReport.getDate(), "Date", invalidFields);
+        validateRequiredField(updatedReport.getLocation(), "Location", invalidFields);
+        validateRequiredField(updatedReport.getColor(), "Color", invalidFields);
+        validateRequiredField(updatedReport.getBrand(), "Brand", invalidFields);
+        validateRequiredField(updatedReport.getDescription(), "Description", invalidFields);
+
+        if (!invalidFields.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Update failed. Please review: "
+                            + String.join(", ", invalidFields));
+        }
+
+        // Update the report information
+        existing.setItemName(updatedReport.getItemName().trim());
+        existing.setCategory(updatedReport.getCategory().trim());
+        existing.setDate(updatedReport.getDate().trim());
+        existing.setLocation(updatedReport.getLocation().trim());
+        existing.setColor(updatedReport.getColor().trim());
+        existing.setBrand(updatedReport.getBrand().trim());
+        existing.setDescription(updatedReport.getDescription().trim());
+
+        // Save the updated report
+        repository.save(existing);
+    }
+
+    // Samuel: Allow authorized staff to delete any report
+    public void deleteReportForStaff(Long reportId) {
+
+        edu.uncw.campuslostfound.model.ItemReport existing =
+                repository.findById(reportId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Report not found."));
 
         repository.delete(existing);
     }

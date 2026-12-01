@@ -62,16 +62,17 @@ public class LoginRequiredFilter extends OncePerRequestFilter {
         }
 
 
-// Only Security Staff can open the review page
+// Only Security Staff and Administrators can open the review page
 if (path.equals("/sam-staff-review.html")) {
 
     HttpSession session = request.getSession(false);
 
-    if (session == null ||
-            !"SECURITY_STAFF".equals(
-                    session.getAttribute("loggedInRole"))) {
+    String role = (String) session.getAttribute("loggedInRole");
 
-        response.sendError(403, "Security Staff only");
+    if (!"SECURITY_STAFF".equals(role) &&
+        !"CAMPUS_ADMINISTRATOR".equals(role)) {
+
+        response.sendError(403, "Authorized staff only");
         return;
     }
 }

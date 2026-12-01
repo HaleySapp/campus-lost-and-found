@@ -1,12 +1,3 @@
-<!--
-TODO - Future Sprint:
-Add a shared navigation bar linking all four pages:
-Community Posts, Report Lost Item, My Submissions, and Login.
-
-Style the navigation bar in the existing styles.css file
-to maintain a consistent design across all pages.
--->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,34 +5,57 @@ to maintain a consistent design across all pages.
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Campus Lost & Found - Login</title>
     <link rel="stylesheet" href="/styles.css">
+
     <style>
         header {
-    background-color: var(--navy);
-    color: white;
-    padding: 22px 30px;
-    border-bottom: 5px solid var(--gold);
-}
-        header h1 { margin: 0; font-size: 28px; }
-        header p { margin: 6px 0 0; }
+            background-color: var(--navy);
+            color: white;
+            padding: 22px 30px;
+            border-bottom: 5px solid var(--gold);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        header p {
+            margin: 6px 0 0;
+        }
+
         main {
             max-width: 500px;
             margin: 60px auto;
             padding: 0 20px;
         }
+
         .login-card {
             background: white;
             padding: 35px;
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid var(--teal);
         }
-        .login-card h2 { margin-top: 0; text-align: center; }
-        .login-card > p { text-align: center; color: #555; }
+
+        .login-card h2 {
+            margin-top: 0;
+            text-align: center;
+            color: var(--navy);
+        }
+
+        .login-card > p {
+            text-align: center;
+            color: #555;
+        }
+
         label {
             display: block;
             font-weight: bold;
             margin-top: 18px;
             margin-bottom: 6px;
+            color: var(--navy);
         }
+
         input {
             width: 100%;
             padding: 12px;
@@ -49,26 +63,43 @@ to maintain a consistent design across all pages.
             border-radius: 5px;
             font-size: 15px;
         }
+
+        input:focus {
+            outline: 2px solid var(--teal);
+            outline-offset: 2px;
+        }
+
         button {
-    width: 100%;
-    margin-top: 25px;
-    background-color: var(--teal);
-    color: white;
-    border: none;
-    padding: 13px;
-    border-radius: 6px;
-    font-size: 16px;
-    cursor: pointer;
-}
-button:hover { background-color: var(--navy); }
+            width: 100%;
+            margin-top: 25px;
+            background-color: var(--teal);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: var(--navy);
+        }
+
         #successMessage, #errorMessage {
             display: none;
             margin-top: 20px;
             padding: 16px;
             border-radius: 7px;
         }
-        #successMessage { background-color: #e8f5e9; }
-        #errorMessage { background-color: #fdecea; }
+
+        #successMessage {
+            background-color: #e8f5e9;
+        }
+
+        #errorMessage {
+            background-color: #fdecea;
+        }
+
         .demo {
             margin-top: 25px;
             padding: 12px;
@@ -76,41 +107,20 @@ button:hover { background-color: var(--navy); }
             border-radius: 6px;
             font-size: 13px;
             color: #555;
+            border-left: 4px solid var(--gold);
         }
-
-/* UNCW Theme */
-
-
-.login-card {
-    border-top: 4px solid var(--teal);
-}
-
-.login-card h2 {
-    color: var(--navy);
-}
-
-label {
-    color: var(--navy);
-}
-
-input:focus {
-    outline: 2px solid var(--teal);
-    outline-offset: 2px;
-}
-
-.demo {
-    border-left: 4px solid var(--gold);
-}
-
     </style>
 </head>
+
 <body>
+
 <nav class="site-nav" aria-label="Main navigation">
     <a href="/haley-found-item.html">Community Posts</a>
     <a href="/tyler-lost-item.html">Report Lost Item</a>
     <a href="/tyler-my-submissions.html">My Submissions</a>
     <a href="/sam-login.html">Login</a>
 </nav>
+
 <header>
     <h1>Campus Lost & Found</h1>
     <p>Campus Community Login</p>
@@ -118,30 +128,39 @@ input:focus {
 
 <main>
     <div class="login-card">
+
         <h2>Login</h2>
-        <p>Enter your campus credentials to access the Campus Lost & Found system.</p>
+
+        <p>
+            Enter your campus credentials to access
+            the Campus Lost & Found system.
+        </p>
 
         <form id="loginForm">
+
             <label for="campusId">Campus ID</label>
-            <input id="campusId" type="text" placeholder="Enter Campus ID">
+            <input id="campusId" type="text"
+                   placeholder="Enter Campus ID">
 
             <label for="password">Password</label>
-            <input id="password" type="password" placeholder="Enter Password">
+            <input id="password" type="password"
+                   placeholder="Enter Password">
 
             <button type="submit">Login</button>
-        </form>
-        
-<!-- Button to log the user out -->
-<button type="button" id="logoutButton">
-    Log Out
-</button>
-<!-- Button to open the Security Staff Review page -->
-<button type="button" id="staffReviewButton"
-        style="display: none;"
-        onclick="window.location.href='/sam-staff-review.html'">
-    Security Staff Review
-</button>
 
+        </form>
+
+        <!-- Button to log the user out -->
+        <button type="button" id="logoutButton">
+            Log Out
+        </button>
+
+        <!-- Button for Security Staff and Administrators -->
+        <button type="button" id="staffReviewButton"
+                style="display: none;"
+                onclick="window.location.href='/sam-staff-review.html'">
+            Security Staff Review
+        </button>
 
         <div id="successMessage">
             <strong>Login Successful!</strong><br><br>
@@ -160,12 +179,16 @@ input:focus {
             Campus ID: sam123<br>
             Password: password123
         </div>
+
     </div>
 </main>
 
-    
 <script>
-    document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+    // Handle the login form
+    document.getElementById("loginForm")
+        .addEventListener("submit", async function(event) {
+
         event.preventDefault();
 
         // Get what the user typed
@@ -176,7 +199,8 @@ input:focus {
         const error = document.getElementById("errorMessage");
 
         try {
-            // Send the login info to the Java backend
+
+            // Send login information to the Java backend
             const response = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: {
@@ -185,86 +209,114 @@ input:focus {
                 body: JSON.stringify({ campusId, password })
             });
 
-            // Get the backend's response
+            // Get the backend response
             const result = await response.json();
 
             if (result.success) {
-    error.style.display = "none";
-    success.style.display = "block";
 
-    // Check which role logged in
-    const statusResponse = await fetch("/api/auth/status");
-    const loginStatus = await statusResponse.json();
+                error.style.display = "none";
+                success.style.display = "block";
 
-    // Send Security Staff to their review page
-    if (loginStatus.role === "SECURITY_STAFF") {
-        window.location.href = "/sam-staff-review.html";
-    } else {
-        // Regular users go to Community Posts
-        window.location.href = "/haley-found-item.html";
-    }
-} else {
+                // Check which role logged in
+                const statusResponse = await fetch("/api/auth/status");
+                const loginStatus = await statusResponse.json();
+
+                // Send Security Staff and Administrators
+                // to the Staff Review page
+                if (loginStatus.authenticated &&
+                    (loginStatus.role === "SECURITY_STAFF" ||
+                     loginStatus.role === "CAMPUS_ADMINISTRATOR")) {
+
+                    window.location.href = "/sam-staff-review.html";
+
+                } else {
+
+                    // Regular users go to Community Posts
+                    window.location.href = "/haley-found-item.html";
+                }
+
+            } else {
+
                 success.style.display = "none";
                 error.style.display = "block";
+                checkStaffAccess();
             }
 
         } catch (err) {
+
             success.style.display = "none";
             error.style.display = "block";
+
             console.error("Login request failed:", err);
         }
     });
-    
+
+
     // Log the user out when the button is clicked
-    document.getElementById("logoutButton").addEventListener("click", async function() {
+    document.getElementById("logoutButton")
+        .addEventListener("click", async function() {
 
         try {
+
             // Tell the backend to end the session
             const response = await fetch("/api/auth/logout", {
                 method: "POST"
             });
 
             if (response.ok) {
+
                 // Return to the login page
                 window.location.href = "/sam-login.html";
+
             } else {
+
                 alert("Logout failed. Please try again.");
             }
 
         } catch (err) {
+
             console.error("Logout request failed:", err);
             alert("Could not log out. Please try again.");
         }
     });
 
-    // Check if Security Staff is logged in
-async function checkStaffAccess() {
-    const button = document.getElementById("staffReviewButton");
 
-    // Keep the button hidden unless staff access is confirmed
-    button.style.display = "none";
+    // Check if Security Staff or an Administrator is logged in
+    async function checkStaffAccess() {
 
-    try {
-        const response = await fetch("/api/auth/status");
+        const button = document.getElementById("staffReviewButton");
 
-        if (!response.ok) {
-            return;
+        // Keep the button hidden unless access is confirmed
+        button.style.display = "none";
+
+        try {
+
+            const response = await fetch("/api/auth/status");
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+
+            // Only show the button to authorized staff
+            if (data.authenticated &&
+                (data.role === "SECURITY_STAFF" ||
+                 data.role === "CAMPUS_ADMINISTRATOR")) {
+
+                button.style.display = "block";
+            }
+
+        } catch (error) {
+
+            console.error("Unable to check staff access:", error);
         }
-
-        const data = await response.json();
-
-        // Only show the button to Security Staff
-        if (data.authenticated && data.role === "SECURITY_STAFF") {
-            button.style.display = "block";
-        }
-    } catch (error) {
-        console.error("Unable to check staff access:", error);
     }
-}
 
-checkStaffAccess();
+    checkStaffAccess();
 
 </script>
+<script src="/navigation.js"></script>
+
 </body>
 </html>
-

@@ -46,6 +46,10 @@ public class ItemReport {
     @Enumerated(EnumType.STRING)
     private ReportStatus status;
 
+    // Stores the urgency of the report
+    @Enumerated(EnumType.STRING)
+    private ReportPriority priority = ReportPriority.LOW;
+
     public ItemReport() {
         this.status = ReportStatus.PENDING_REVIEW;
     }
@@ -156,5 +160,21 @@ public class ItemReport {
     }
 
     public void setOwnerCampusId(String ownerCampusId) { this.ownerCampusId = ownerCampusId; }
+
+
+    // Get the current report priority
+    public ReportPriority getPriority() {
+
+        if (priority == null) {
+        return ReportPriority.LOW;
+        }
+
+        return priority;
+    }
+
+// Change the report priority
+    public void setPriority(ReportPriority priority) {
+        this.priority = priority;
+    }
 
 }

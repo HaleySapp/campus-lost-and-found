@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -158,6 +157,20 @@
             color: #8b2626;
         }
 
+        /* Samuel: Report urgency labels */
+        .priority-label {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .priority-high { background: #fdecea; color: #991b1b; }
+        .priority-medium { background: #fff3d6; color: #92400e; }
+        .priority-low { background: #e8f5e9; color: #205b2b; }
+
         @media (max-width: 600px) {
             .filters { grid-template-columns: 1fr; }
         }
@@ -195,8 +208,8 @@
         <h2>Recent Item Reports</h2>
 
         <p class="note">
-            Only reports approved by Campus Security
-            are displayed here.
+            Only approved reports are displayed here.
+            Higher-priority reports appear first.
         </p>
 
         <div class="filters">
@@ -345,6 +358,23 @@
     const submitClaimButton =
         document.getElementById('submitClaimButton');
 
+    // Samuel: Get a valid report priority (older reports default to LOW)
+    function getPriority(report) {
+        if (report.priority === 'HIGH' || report.priority === 'MEDIUM') {
+            return report.priority;
+        }
+        return 'LOW';
+    }
+
+    // Create a safe, color-coded priority label
+    function createPriorityLabel(report) {
+        const priority = getPriority(report);
+        const label = document.createElement('span');
+        label.className = 'priority-label priority-' + priority.toLowerCase();
+        label.textContent = priority + ' PRIORITY';
+        return label;
+    }
+
     function addDetail(container, label, value) {
         const paragraph = document.createElement('p');
         const strong = document.createElement('strong');
@@ -400,7 +430,11 @@
                 throw new Error('Unexpected response from server.');
             }
 
-            reports = data;
+            // Samuel: Display urgent reports first
+            const priorityOrder = { HIGH: 3, MEDIUM: 2, LOW: 1 };
+            reports = data.sort((a, b) =>
+                priorityOrder[getPriority(b)] - priorityOrder[getPriority(a)]
+            );
 
             populateCategories();
             renderPosts();
@@ -518,7 +552,7 @@
                 () => openItem(index)
             );
 
-            post.append(category, heading, details, button);
+            post.append(category, heading, createPriorityLabel(report), details, button);
             postsList.appendChild(post);
         });
 
@@ -552,6 +586,7 @@
         addDetail(info, 'Brand', selectedReport.brand);
         addDetail(info, 'Description', selectedReport.description);
         addDetail(info, 'Status', selectedReport.status);
+        info.appendChild(createPriorityLabel(selectedReport));
 
         const isFound = selectedReport.reportType === 'FOUND';
 
@@ -692,6 +727,7 @@
     searchInput.addEventListener('input', renderPosts);
     categoryFilter.addEventListener('change', renderPosts);
 </script>
+<script src="/navigation.js"></script>
 
 </body>
 </html>
