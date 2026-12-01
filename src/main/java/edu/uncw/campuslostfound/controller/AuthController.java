@@ -125,6 +125,22 @@ public class AuthController {
     }
 
 
+// Check if the user can manage posts
+@GetMapping("/manage-posts-check")
+public Map<String, Object> managePostsCheck(
+        @SessionAttribute(value = "loggedInRole", required = false) String role,
+        jakarta.servlet.http.HttpServletResponse response) {
+
+    // Only Security Staff and Administrators can manage posts
+    if (!"SECURITY_STAFF".equals(role) &&
+        !"CAMPUS_ADMINISTRATOR".equals(role)) {
+
+        response.setStatus(403);
+        return Map.of("access", "denied");
+    }
+
+    return Map.of("access", "granted");
+}
 
 
 }
